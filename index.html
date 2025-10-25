@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uniform Stock Viewer System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      color: #333;
+      min-width: 1024px;
+      overflow-x: auto;
+    }
+
+    .login-container {
+      width: 350px;
+      margin: 100px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .login-container button {
+      background: #007bff;
+      border: none;
+      color: white;
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .login-container button:hover {
+      background: #0056b3;
+    }
+
+    .dashboard {
+      display: none;
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #007bff;
+      color: white;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      box-shadow: 3px 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-container {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+
+    .nav-links button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      font-size: 15px;
+      transition: background 0.2s ease;
+    }
+
+    .nav-links button:hover,
+    .nav-links button.active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .logout-container {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .logout-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+    }
+
+    .logout-btn:hover {
+      background: #a00;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      background: #f5f6f7;
+      margin-left: 280px;
+      overflow-y: auto;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #007bff;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 8px;
+      background: #007bff;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .uniform-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .uniform-group {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 15px;
+      text-align: center;
+      color: #333;
+    }
+
+    .uniform-group img {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .view-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .view-btn:hover {
+      background: #0056b3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    /* New Containers */
+    .settings-container,
+    .help-container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      margin: 20px auto;
+    }
+
+    .settings-box input,
+    .help-box textarea {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .settings-box button,
+    .help-box button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .settings-box button:hover,
+    .help-box button:hover {
+      background: #0056b3;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      color: black;
+    }
+
+    .close-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LOGIN -->
+  <div class="login-container" id="loginPage">
+    <h2>Uniform Stock Viewer</h2>
+    <input type="text" id="username" placeholder="Username (admin)">
+    <input type="password" id="password" placeholder="Password (admin)">
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard" id="dashboard">
+    <div class="sidebar">
+      <div class="sidebar-container">
+        <h2>Navigation</h2>
+        <div class="nav-links">
+          <button class="active" onclick="showSection('home', this)">🏠 Dashboard</button>
+          <button onclick="showSection('uniforms', this)">👕 Uniforms</button>
+          <button onclick="showSection('reports', this)">📊 Reports</button>
+          <button onclick="showSection('settings', this)">⚙️ Settings</button>
+          <button onclick="showSection('help', this)">❓ Help</button>
+        </div>
+      </div>
+      <div class="logout-container">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <header>
+        <h2 id="headerTitle">Dashboard</h2>
+      </header>
+
+      <section id="home" class="active">
+        <h3>Dashboard Overview</h3>
+        <div class="dashboard-grid" id="dashboardGrid"></div>
+      </section>
+
+      <section id="uniforms">
+        <h3>Uniform Inventory</h3>
+        <div class="uniform-section" id="uniformList"></div>
+      </section>
+
+      <section id="reports">
+        <h3>Stock Reports</h3>
+        <table id="reportTable">
+          <tr>
+            <th>Item</th>
+            <th>Size</th>
+            <th>Stock</th>
+          </tr>
+        </table>
+      </section>
+
+      <section id="settings">
+        <h3>Settings</h3>
+        <div class="settings-container">
+          <div class="settings-box">
+            <h4>Manage Account</h4>
+            <input type="text" id="newUser" placeholder="New Username">
+            <input type="password" id="newPass" placeholder="New Password">
+            <button onclick="updateAccount()">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="help">
+        <h3>Help & Guidelines</h3>
+        <div class="help-container">
+          <div class="help-box">
+            <p><b>Guidelines:</b> Use the sidebar to navigate through pages.</p>
+            <textarea id="askBox" placeholder="Type your question..."></textarea>
+            <button onclick="askHelp()">Send</button>
+            <p id="response"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal" id="stockModal">
+    <div class="modal-content">
+      <h3 id="modalTitle"></h3>
+      <table id="sizeTable">
+        <tr><th>Size</th><th>Stock</th></tr>
+      </table>
+      <p id="modalTotal"></p>
+      <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let defaultUser = localStorage.getItem("user") || "admin";
+    let defaultPass = localStorage.getItem("pass") || "admin";
+
+    const uniforms = [
+      { name: "Type A (Boys)", sizes: { S: 5, M: 8, L: 6, XL: 4, XXL: 2 }, image: "type_a_boy.jpg" },
+      { name: "Type A (Girls)", sizes: { S: 6, M: 7, L: 5, XL: 3, XXL: 1 }, image: "type_a_girl.jpg" },
+      { name: "Type B (Boys)", sizes: { S: 4, M: 6, L: 7, XL: 5, XXL: 3 }, image: "type_b_boy.jpg" },
+      { name: "Type B (Girls)", sizes: { S: 5, M: 5, L: 5, XL: 5, XXL: 2 }, image: "type_b_girl.jpg" },
+      { name: "PE Uniform (Boys)", sizes: { S: 8, M: 9, L: 10, XL: 6, XXL: 4 }, image: "pe_boy.jpg" },
+      { name: "PE Uniform (Girls)", sizes: { S: 7, M: 9, L: 8, XL: 5, XXL: 3 }, image: "pe_girl.jpg" },
+      { name: "Strand Shirt (ICT)", sizes: { S: 5, M: 7, L: 6, XL: 4, XXL: 2 }, image: "strand_short.jpg" }
+    ];
+
+    function totalStock(u) { return Object.values(u.sizes).reduce((a, b) => a + b, 0); }
+
+    function login() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      if (u === defaultUser && p === defaultPass) {
+        showDashboard();
+        localStorage.setItem("loggedIn", "true");
+      } else {
+        alert("Invalid credentials!");
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("dashboard").style.display = "flex";
+      renderAll();
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedIn");
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loginPage").style.display = "block";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+
+    function showSection(id, btn) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("headerTitle").innerText = btn.innerText.replace(/[^a-zA-Z ]/g, "").trim();
+    }
+
+    function updateAccount() {
+      const u = document.getElementById("newUser").value.trim();
+      const p = document.getElementById("newPass").value.trim();
+      if (u) { defaultUser = u; localStorage.setItem("user", u); }
+      if (p) { defaultPass = p; localStorage.setItem("pass", p); }
+      alert("Account updated successfully!");
+    }
+
+    function renderUniforms() {
+      const c = document.getElementById("uniformList");
+      c.innerHTML = "";
+      uniforms.forEach((u, i) => {
+        c.innerHTML += `
+        <div class="uniform-group">
+          <img src="${u.image}" alt="${u.name}">
+          <h4>${u.name}</h4>
+          <p>Total Stock: <b>${totalStock(u)}</b></p>
+          <button class="view-btn" onclick="viewStock(${i})">View Sizes</button>
+        </div>`;
+      });
+    }
+
+    function renderReport() {
+      const t = document.getElementById("reportTable");
+      t.innerHTML = "<tr><th>Item</th><th>Size</th><th>Stock</th></tr>";
+      uniforms.forEach(u => {
+        for (let s in u.sizes) {
+          t.innerHTML += `<tr><td>${u.name}</td><td>${s}</td><td>${u.sizes[s]}</td></tr>`;
+        }
+      });
+    }
+
+    function renderDashboard() {
+      const d = document.getElementById("dashboardGrid");
+      d.innerHTML = "";
+      uniforms.forEach(u => {
+        const stock = totalStock(u);
+        const percent = Math.min((stock / 50) * 100, 100);
+        d.innerHTML += `
+        <div class="summary-card">
+          <h4>${u.name}</h4>
+          <p>Stock Left: <b>${stock}</b></p>
+          <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+        </div>`;
+      });
+    }
+
+    function renderAll() {
+      renderUniforms();
+      renderReport();
+      renderDashboard();
+    }
+
+    function viewStock(i) {
+      const u = uniforms[i];
+      document.getElementById("modalTitle").innerText = u.name;
+      const t = document.getElementById("sizeTable");
+      t.innerHTML = "<tr><th>Size</th><th>Stock</th></tr>";
+      for (let s in u.sizes) {
+        t.innerHTML += `<tr><td>${s}</td><td>${u.sizes[s]}</td></tr>`;
+      }
+      document.getElementById("modalTotal").innerText = "Total Stock: " + totalStock(u);
+      document.getElementById("stockModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("stockModal").style.display = "none";
+    }
+
+    function askHelp() {
+      const msg = document.getElementById("askBox").value.trim();
+      if (!msg) return alert("Please type your question!");
+      document.getElementById("response").innerText = `✅ Your question has been sent: "${msg}"`;
+      document.getElementById("askBox").value = "";
+    }
+
+    window.onload = function () {
+      document.getElementById("loginBtn").addEventListener("click", login);
+      document.getElementById("password").addEventListener("keypress", (e) => { if (e.key === "Enter") login(); });
+      if (localStorage.getItem("loggedIn") === "true") showDashboard();
+    };
+  </script>
+</body>
+
+</html>
